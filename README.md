@@ -17,18 +17,18 @@
 
 ## Встановлення
 
-Завантаж `pns-clean-grades-<версія>.zip` з [Releases](../../releases) і розпакуй у постійну папку.
-
 ### Chrome, Edge, Brave, Opera
-1. Відкрий `chrome://extensions` і ввімкни «Режим розробника» (праворуч угорі).
-2. «Завантажити розпаковане» → вибери розпаковану папку.
+1. Завантаж `pns-clean-grades-<версія>.zip` з [Releases](../../releases) і розпакуй у постійну папку.
+2. Відкрий `chrome://extensions` і ввімкни «Режим розробника» (праворуч угорі).
+3. «Завантажити розпаковане» → вибери розпаковану папку.
 
 Папку після цього не видаляй: Chrome бере розширення з неї.
 
 ### Firefox
-- **Тимчасово (до перезапуску):** `about:debugging#/runtime/this-firefox` → «Завантажити тимчасовий додаток» → `manifest.json`.
-- **Назавжди:** звичайний Firefox ставить лише підписані розширення. Якщо в Releases є `.xpi`, просто відкрий його у Firefox.
-  Без `.xpi` — Firefox Developer Edition або Nightly з `xpinstall.signatures.required = false` в `about:config`.
+Завантаж `pns-clean-grades-<версія>.xpi` з [Releases](../../releases) і відкрий його у Firefox (або перетягни у вікно) → «Додати».
+Розширення підписане Mozilla, тож лишається після перезапуску. Потрібен Firefox 140+.
+
+Оновлення не приходять самі: нову версію так само ставиш із Releases поверх старої.
 
 ### Safari та інші (Tampermonkey)
 Постав [Tampermonkey](https://www.tampermonkey.net/) і відкрий [`pns-clean-grades.user.js`](pns-clean-grades.user.js) (Raw).
