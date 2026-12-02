@@ -14,7 +14,7 @@
       args: { classification: 'hidden', limit: 0, offset: 0, sort: 'fullname' } }]),
   });
   const [reply] = await res.json();
-  if (!reply || reply.error) return console.warn('[pns-hide-hidden]', reply);
+  if (!reply || reply.error) return console.warn('[pns-clean-grades]', reply);
   const hidden = new Set(reply.data.courses.map(c => String(c.id)));
   if (!hidden.size) return;
 

@@ -1,4 +1,4 @@
-# pns-hide-hidden
+# ПНС: чисті оцінки (pns-clean-grades)
 
 Розширення для ПНС ХНЕУ (pns.hneu.edu.ua). На сторінці оцінок «Переглянути звіт» ховає курси,
 які ти сам вилучив із перегляду в блоці «Огляд курсу» (⋯ → «Вилучити з перегляду»).
@@ -17,7 +17,7 @@
 
 ## Встановлення
 
-Завантаж `pns-hide-hidden-<версія>.zip` з [Releases](../../releases) і розпакуй у постійну папку.
+Завантаж `pns-clean-grades-<версія>.zip` з [Releases](../../releases) і розпакуй у постійну папку.
 
 ### Chrome, Edge, Brave, Opera
 1. Відкрий `chrome://extensions` і ввімкни «Режим розробника» (праворуч угорі).
@@ -31,9 +31,9 @@
   Без `.xpi` — Firefox Developer Edition або Nightly з `xpinstall.signatures.required = false` в `about:config`.
 
 ### Safari та інші (Tampermonkey)
-Постав [Tampermonkey](https://www.tampermonkey.net/) і відкрий [`pns-hide-hidden.user.js`](pns-hide-hidden.user.js) (Raw).
+Постав [Tampermonkey](https://www.tampermonkey.net/) і відкрий [`pns-clean-grades.user.js`](pns-clean-grades.user.js) (Raw).
 
 ## Розробка
 
-Джерело одне — папка `extension/`. `./build.sh` збирає `dist/pns-hide-hidden-<версія>.zip`
-і перегенеровує `pns-hide-hidden.user.js`. Версію міняти в `extension/manifest.json`.
+Джерело одне — папка `extension/`. `./build.sh` збирає `dist/pns-clean-grades-<версія>.zip`
+і перегенеровує `pns-clean-grades.user.js`. Версію міняти в `extension/manifest.json`.

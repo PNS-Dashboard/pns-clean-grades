@@ -1,6 +1,6 @@
 // ==UserScript==
-// @name         ПНС: ховати приховані курси в оцінках
-// @namespace    pns-hide-hidden
+// @name         ПНС: чисті оцінки
+// @namespace    pns-clean-grades
 // @version      0.1.0
 // @description  На «Переглянути звіт» ховає курси, які ти вилучив із перегляду в «Огляді курсу».
 // @match        https://pns.hneu.edu.ua/grade/report/overview/*
@@ -24,7 +24,7 @@
       args: { classification: 'hidden', limit: 0, offset: 0, sort: 'fullname' } }]),
   });
   const [reply] = await res.json();
-  if (!reply || reply.error) return console.warn('[pns-hide-hidden]', reply);
+  if (!reply || reply.error) return console.warn('[pns-clean-grades]', reply);
   const hidden = new Set(reply.data.courses.map(c => String(c.id)));
   if (!hidden.size) return;
 

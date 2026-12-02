@@ -5,11 +5,11 @@ cd "$(dirname "$0")"
 VERSION=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' extension/manifest.json)
 mkdir -p dist
 rm -f dist/*.zip
-(cd extension && zip -qr "../dist/pns-hide-hidden-$VERSION.zip" .)
+(cd extension && zip -qr "../dist/pns-clean-grades-$VERSION.zip" .)
 { cat <<HDR
 // ==UserScript==
-// @name         ПНС: ховати приховані курси в оцінках
-// @namespace    pns-hide-hidden
+// @name         ПНС: чисті оцінки
+// @namespace    pns-clean-grades
 // @version      $VERSION
 // @description  На «Переглянути звіт» ховає курси, які ти вилучив із перегляду в «Огляді курсу».
 // @match        https://pns.hneu.edu.ua/grade/report/overview/*
@@ -18,5 +18,5 @@ rm -f dist/*.zip
 // ==/UserScript==
 
 HDR
-  cat extension/content.js; } > pns-hide-hidden.user.js
-echo "dist/pns-hide-hidden-$VERSION.zip, pns-hide-hidden.user.js"
+  cat extension/content.js; } > pns-clean-grades.user.js
+echo "dist/pns-clean-grades-$VERSION.zip, pns-clean-grades.user.js"
