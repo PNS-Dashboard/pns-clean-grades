@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "ПНС: чисті оцінки",
-  "version": "0.1.0",
-  "description": "На сторінці оцінок ПНС ховає курси, які ти вилучив із перегляду в «Огляді курсу».",
+  "version": "0.2.0",
+  "description": "Пункт «Оцінки» в лівому меню ПНС на всіх сторінках, а в самих оцінках сховані курси, які ти вилучив із перегляду в «Огляді курсу».",
   "content_scripts": [{
-    "matches": ["https://pns.hneu.edu.ua/grade/report/overview/*"],
+    "matches": ["https://pns.hneu.edu.ua/*"],
     "js": ["content.js"],
     "run_at": "document_idle"
   }],

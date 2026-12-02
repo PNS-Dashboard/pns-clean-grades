@@ -1,4 +1,31 @@
-(async () => {
+const GRADES_PATH = '/grade/report/overview/index.php';
+
+// Пункт «Оцінки» в лівому меню: Moodle показує його лише всередині курсу, додаємо всюди.
+// Копіюємо сусідній «Особисті файли», щоб вигляд був рідний.
+function addGradesLink() {
+  const files = document.querySelector('#nav-drawer a[data-key="privatefiles"]');
+  if (!files || document.querySelector('#nav-drawer a[href*="/grade/report/overview/"]')) return;
+  const li = files.closest('li').cloneNode(true);
+  const a = li.querySelector('a');
+  a.href = location.origin + GRADES_PATH;
+  a.dataset.key = 'pns-clean-grades';
+  a.querySelector('.media-body').textContent = 'Оцінки';
+  a.querySelector('i.icon').className = 'icon fa fa-table fa-fw ';
+  const here = location.pathname.startsWith('/grade/report/overview/');
+  a.classList.toggle('active', here);
+  if (here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  files.closest('li').after(li);
+
+  // Тема ПНС ховає/показує підписи пунктів класом hide-text-in-span, коли меню згортається,
+  // але лише в пунктів, які знала при завантаженні. Повторюємо класи за «Особистими файлами».
+  const src = [...files.querySelectorAll(':not(i)')], dst = [...a.querySelectorAll(':not(i)')];
+  const sync = () => src.forEach((el, i) => { if (dst[i]) dst[i].className = el.className; });
+  sync();
+  new MutationObserver(sync).observe(files, { subtree: true, attributes: true, attributeFilter: ['class'] });
+}
+
+// На сторінці оцінок ховаємо курси, вилучені з перегляду в «Огляді курсу».
+async function hideHiddenCourses() {
   // sesskey лежить у M.cfg, вбудованому в HTML сторінки
   const sesskey = (document.documentElement.innerHTML.match(/"sesskey":"([^"]+)"/) || [])[1];
   if (!sesskey) return;
@@ -37,4 +64,7 @@
   btn.onclick = () => { shown = !shown; apply(); };
   table.before(btn);
   apply();
-})();
+}
+
+addGradesLink();
+if (location.pathname.startsWith('/grade/report/overview/')) hideHiddenCourses();

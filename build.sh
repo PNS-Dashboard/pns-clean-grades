@@ -11,8 +11,8 @@ rm -f dist/*.zip
 // @name         ПНС: чисті оцінки
 // @namespace    pns-clean-grades
 // @version      $VERSION
-// @description  На «Переглянути звіт» ховає курси, які ти вилучив із перегляду в «Огляді курсу».
-// @match        https://pns.hneu.edu.ua/grade/report/overview/*
+// @description  Пункт «Оцінки» в лівому меню ПНС; в оцінках ховає курси, вилучені з перегляду в «Огляді курсу».
+// @match        https://pns.hneu.edu.ua/*
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==
