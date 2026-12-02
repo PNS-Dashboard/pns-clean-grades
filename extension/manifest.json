@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "ПНС: ховати приховані курси",
+  "version": "0.1.0",
+  "description": "На сторінці оцінок ПНС ховає курси, які ти вилучив із перегляду в «Огляді курсу».",
+  "content_scripts": [{
+    "matches": ["https://pns.hneu.edu.ua/grade/report/overview/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }],
+  "browser_specific_settings": {
+    "gecko": { "id": "pns-hide-hidden@pns-dashboard", "strict_min_version": "128.0" }
+  }
+}

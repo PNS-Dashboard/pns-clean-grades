@@ -14,7 +14,9 @@
   if (!sesskey) return;
 
   // той самий запит, яким Moodle будує «Огляд курсу» з фільтром «Вилучені з перегляду»
-  const res = await fetch(`/lib/ajax/service.php?sesskey=${sesskey}&info=core_course_get_enrolled_courses_by_timeline_classification`, {
+  // у Firefox fetch з content script іде від імені розширення; content.fetch — від імені сторінки, з її сесією
+  const pageFetch = globalThis.content?.fetch ?? fetch;
+  const res = await pageFetch(`${location.origin}/lib/ajax/service.php?sesskey=${sesskey}&info=core_course_get_enrolled_courses_by_timeline_classification`, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
