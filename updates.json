@@ -3,8 +3,8 @@
     "pns-clean-grades@pns-dashboard": {
       "updates": [
         {
-          "version": "0.1.0",
-          "update_link": "https://github.com/PNS-Dashboard/pns-clean-grades/releases/download/v0.1.0/pns-clean-grades-0.1.0.xpi"
+          "version": "0.2.0",
+          "update_link": "https://github.com/PNS-Dashboard/pns-clean-grades/releases/download/v0.2.0/pns-clean-grades-0.2.0.xpi"
         }
       ]
     }
