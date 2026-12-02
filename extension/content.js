@@ -1,4 +1,30 @@
 const GRADES_PATH = '/grade/report/overview/index.php';
+const onGrades = location.pathname.startsWith('/grade/report/overview/');
+
+// У Firefox fetch з content script іде від імені розширення; content.fetch — від імені сторінки, з її сесією
+const pageFetch = globalThis.content?.fetch ?? fetch;
+// sesskey лежить у M.cfg, вбудованому в HTML сторінки
+const sesskey = (document.documentElement.innerHTML.match(/"sesskey":"([^"]+)"/) || [])[1];
+
+async function ajax(methodname, args) {
+  const res = await pageFetch(`${location.origin}/lib/ajax/service.php?sesskey=${sesskey}&info=${methodname}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify([{ index: 0, methodname, args }]),
+  });
+  const [reply] = await res.json();
+  if (!reply || reply.error) throw new Error(`${methodname}: ${JSON.stringify(reply)}`);
+  return reply.data;
+}
+
+const courseId = a => a && (a.href.match(/[?&]id=(\d+)/) || [])[1];
+const gradeRows = doc => [...doc.querySelectorAll('table tbody tr')]
+  .map(tr => ({ tr, id: courseId(tr.querySelector('td.c0 a, th.c0 a')), grade: tr.querySelector('td.c1')?.textContent.trim() }))
+  .filter(r => r.id);
+// «44 (FX)» → «44»; «0,00 (-)» і «-» = оцінки ще немає
+const clean = g => (!g || g === '-' || /\(-\)$/.test(g)) ? null : g.replace(/\s*\(.*\)$/, '');
+const num = g => { const n = parseFloat((clean(g) || '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 
 // Пункт «Оцінки» в лівому меню: Moodle показує його лише всередині курсу, додаємо всюди.
 // Копіюємо сусідній «Особисті файли», щоб вигляд був рідний.
@@ -11,9 +37,8 @@ function addGradesLink() {
   a.dataset.key = 'pns-clean-grades';
   a.querySelector('.media-body').textContent = 'Оцінки';
   a.querySelector('i.icon').className = 'icon fa fa-table fa-fw ';
-  const here = location.pathname.startsWith('/grade/report/overview/');
-  a.classList.toggle('active', here);
-  if (here) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  a.classList.toggle('active', onGrades);
+  if (onGrades) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   files.closest('li').after(li);
 
   // Тема ПНС ховає/показує підписи пунктів класом hide-text-in-span, коли меню згортається,
@@ -24,35 +49,25 @@ function addGradesLink() {
   new MutationObserver(sync).observe(files, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 
-// На сторінці оцінок ховаємо курси, вилучені з перегляду в «Огляді курсу».
-async function hideHiddenCourses() {
-  // sesskey лежить у M.cfg, вбудованому в HTML сторінки
-  const sesskey = (document.documentElement.innerHTML.match(/"sesskey":"([^"]+)"/) || [])[1];
-  if (!sesskey) return;
+// Сторінка оцінок: ховаємо курси, вилучені з перегляду в «Огляді курсу», і рахуємо середній бал решти.
+async function gradesPage() {
+  const data = await ajax('core_course_get_enrolled_courses_by_timeline_classification',
+    { classification: 'hidden', limit: 0, offset: 0, sort: 'fullname' });
+  const hidden = new Set(data.courses.map(c => String(c.id)));
+  const all = gradeRows(document);
+  if (!all.length) return;
+  const table = all[0].tr.closest('table');
 
-  // той самий запит, яким Moodle будує «Огляд курсу» з фільтром «Вилучені з перегляду»
-  // у Firefox fetch з content script іде від імені розширення; content.fetch — від імені сторінки, з її сесією
-  const pageFetch = globalThis.content?.fetch ?? fetch;
-  const res = await pageFetch(`${location.origin}/lib/ajax/service.php?sesskey=${sesskey}&info=core_course_get_enrolled_courses_by_timeline_classification`, {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify([{ index: 0, methodname: 'core_course_get_enrolled_courses_by_timeline_classification',
-      args: { classification: 'hidden', limit: 0, offset: 0, sort: 'fullname' } }]),
-  });
-  const [reply] = await res.json();
-  if (!reply || reply.error) return console.warn('[pns-clean-grades]', reply);
-  const hidden = new Set(reply.data.courses.map(c => String(c.id)));
-  if (!hidden.size) return;
+  const visible = all.filter(r => !hidden.has(r.id)).map(r => num(r.grade)).filter(n => n !== null);
+  if (visible.length) {
+    const p = document.createElement('p');
+    p.className = 'mb-2';
+    p.textContent = `Середній бал поточних курсів: ${(visible.reduce((a, b) => a + b, 0) / visible.length).toFixed(1)} (курсів з оцінкою: ${visible.length})`;
+    table.before(p);
+  }
 
-  const rows = [...document.querySelectorAll('table tbody tr')].filter(tr => {
-    const a = tr.querySelector('td.c0 a, th.c0 a');
-    const id = a && (a.href.match(/[?&]id=(\d+)/) || [])[1];
-    return id && hidden.has(id);
-  });
+  const rows = all.filter(r => hidden.has(r.id)).map(r => r.tr);
   if (!rows.length) return;
-
-  const table = rows[0].closest('table');
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn btn-link p-0 mb-2';
@@ -66,5 +81,61 @@ async function hideHiddenCourses() {
   apply();
 }
 
+// Головна: бал на кожній картці «Огляду курсу». Картки Moodle домальовує скриптом
+// (і перемальовує при зміні фільтра чи вигляду), тому стежимо за змінами.
+async function gradesOnCards() {
+  const block = document.querySelector('.block_myoverview');
+  if (!block) return;
+  const html = await (await pageFetch(location.origin + GRADES_PATH, { credentials: 'same-origin' })).text();
+  const grades = new Map(gradeRows(new DOMParser().parseFromString(html, 'text/html')).map(r => [r.id, r.grade]));
+  const paint = () => block.querySelectorAll('[data-region="course-content"][data-course-id]').forEach(card => {
+    if (card.querySelector('.pns-clean-grades')) return;
+    const g = clean(grades.get(card.dataset.courseId));
+    const badge = document.createElement('span');
+    badge.className = 'pns-clean-grades badge badge-light mt-1';
+    badge.textContent = g ? `Бал: ${g}` : 'Ще без балів';
+    (card.querySelector('.card-body, .course-info-container') || card).append(badge);
+  });
+  paint();
+  new MutationObserver(paint).observe(block, { childList: true, subtree: true });
+}
+
+// Головна: «Найближчі дедлайни» над «Оглядом курсу», з того ж календаря, що й «Часова шкала» Moodle.
+async function deadlinesPanel() {
+  const anchor = document.querySelector('.block_myoverview');
+  if (!anchor) return;
+  const from = Math.floor(Date.now() / 1000);
+  const data = await ajax('core_calendar_get_action_events_by_timesort',
+    { timesortfrom: from, timesortto: from + 14 * 86400, limitnum: 50 });
+  // Zoom-пари в календарі теж «події», але здавати там нічого; non-actionable = вже здано або недоступно
+  const events = data.events.filter(e => e.modulename !== 'zoom' && e.action?.actionable !== false).slice(0, 7);
+
+  const section = document.createElement('section');
+  section.className = 'block card mb-3 pns-clean-grades-deadlines';
+  section.innerHTML = '<div class="card-body p-3"><h5 class="card-title d-inline">Найближчі дедлайни</h5><ul class="list-unstyled mt-2 mb-0"></ul></div>';
+  const ul = section.querySelector('ul');
+  const fmt = new Intl.DateTimeFormat('uk-UA', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  for (const e of events) {
+    const li = document.createElement('li');
+    li.className = 'd-flex justify-content-between py-1 border-top';
+    const a = document.createElement('a');
+    a.href = e.url;
+    // «Веб-програмування (6.04.122, …) , доц. …» → «Веб-програмування»
+    a.textContent = `${e.name} · ${(e.course?.fullname ?? '').split(/\s*[(,]/)[0]}`;
+    const due = new Date(e.timesort * 1000);
+    const when = document.createElement('span');
+    when.className = due - Date.now() < 86400000 ? 'text-danger ml-3 text-nowrap' : 'text-muted ml-3 text-nowrap';
+    when.textContent = fmt.format(due);
+    li.append(a, when);
+    ul.append(li);
+  }
+  if (!events.length) ul.innerHTML = '<li class="text-muted">На два тижні вперед нічого здавати.</li>';
+  anchor.before(section);
+}
+
+const run = f => f().catch(e => console.warn('[pns-clean-grades]', e));
 addGradesLink();
-if (location.pathname.startsWith('/grade/report/overview/')) hideHiddenCourses();
+if (sesskey) {
+  if (onGrades) run(gradesPage);
+  if (location.pathname.startsWith('/my/')) { run(gradesOnCards); run(deadlinesPanel); }
+}
