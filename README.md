@@ -1,5 +1,10 @@
 # ПНС: чисті оцінки
 
+[![Остання версія](https://img.shields.io/github/v/release/PNS-Dashboard/pns-clean-grades?label=%D0%B2%D0%B5%D1%80%D1%81%D1%96%D1%8F)](../../releases/latest)
+[![Firefox](https://img.shields.io/badge/Firefox-%D0%BF%D1%96%D0%B4%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%BE%20Mozilla-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
+[![Chrome](https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Opera%20%C2%B7%20Brave-zip-4285F4?logo=googlechrome&logoColor=white)](#google-chrome)
+[![Ліцензія MIT](https://img.shields.io/github/license/PNS-Dashboard/pns-clean-grades?label=%D0%BB%D1%96%D1%86%D0%B5%D0%BD%D0%B7%D1%96%D1%8F)](LICENSE)
+
 Розширення для [ПНС ХНЕУ](https://pns.hneu.edu.ua), яке наводить порядок у сторінці оцінок.
 
 **[⬇ Завантажити](../../releases/latest)** · [Як поставити](#встановлення) · Firefox, Chrome, Edge, Opera, Brave, Safari
@@ -150,7 +155,13 @@ Firefox оновлюється сам, а ці браузери ні.
 і перегенеровує `pns-clean-grades.user.js`. Версію міняти в `extension/manifest.json`.
 
 ### Нова версія
-1. Підняти `version` у `extension/manifest.json`, `./build.sh`.
+1. Підняти `version` у `extension/manifest.json`, дописати зміни в `CHANGELOG.md`, `./build.sh`.
 2. Підписати zip на addons.mozilla.org (Submit a New Version, «On your own»), завантажити `.xpi`.
 3. Реліз `v<версія>` з zip і `pns-clean-grades-<версія>.xpi`.
 4. Дописати версію в `updates.json` і запушити: після цього Firefox у всіх оновиться сам.
+
+---
+
+[Що нового](CHANGELOG.md) · [Конфіденційність](PRIVACY.md) · [Повідомити про проблему](../../issues/new/choose) · Ліцензія [MIT](LICENSE)
+
+Неофіційний проєкт, не пов'язаний з ХНЕУ. Від авторів [PNS Dashboard](https://pns-dashboard.com).

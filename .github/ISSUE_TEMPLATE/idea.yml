@@ -1,0 +1,10 @@
+name: Ідея
+description: Що ще варто прибрати чи додати в ПНС
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Що заважає в ПНС і як мало б бути
+    validations:
+      required: true

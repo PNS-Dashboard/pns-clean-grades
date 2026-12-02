@@ -1,0 +1,28 @@
+name: Щось не працює
+description: Курси не ховаються, немає пункту «Оцінки», помилка при встановленні
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Що сталося
+      description: Що ти робив і що побачив замість очікуваного. Скріншот дуже допоможе (сховай на ньому своє ім'я, якщо хочеш).
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Браузер
+      options: [Firefox, Google Chrome, Microsoft Edge, Opera / Opera GX, Brave, Safari, Інший]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версія розширення
+      description: Видно на сторінці розширень браузера, наприклад 0.2.0
+  - type: dropdown
+    id: install
+    attributes:
+      label: Як поставлено
+      options: [".xpi (Firefox)", ".zip, розпаковане (Chrome, Edge, Opera, Brave)", "Tampermonkey / Userscripts"]
