@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         ПНС: чисті оцінки
 // @namespace    pns-clean-grades
-// @version      0.3.0
-// @description  Пункт «Оцінки» в лівому меню ПНС; в оцінках ховає курси, вилучені з перегляду в «Огляді курсу».
+// @version      0.4.0
+// @description  Бали на картках і дедлайни на головній ПНС, «Оцінки» в меню, середній бал і без вилучених курсів в оцінках.
 // @match        https://pns.hneu.edu.ua/*
 // @grant        none
 // @run-at       document-idle
@@ -143,9 +143,64 @@ async function deadlinesPanel() {
   anchor.before(section);
 }
 
+// Налаштування з віконця розширення (обидві галочки за замовчуванням вимкнені). У userscript їх немає.
+const store = (globalThis.browser ?? globalThis.chrome)?.storage?.local;
+const LOGIN_PATH = '/login/index.php';
+const onLogin = location.pathname.startsWith(LOGIN_PATH);
+const guest = !!document.querySelector('.usermenu .login');
+const ONCE = 2 * 60 * 1000;   // автовхід не частіше ніж раз на 2 хв, щоб не крутитись по колу
+
+// «Не викидати з ПНС»: Moodle рахує сесію живою, поки її торкаються. Той самий виклик
+// Moodle робить сам, коли попереджає «сесія скоро закінчиться» і ти тиснеш «Продовжити».
+function keepAlive() {
+  setInterval(() => ajax('core_session_touch', {}).catch(() => {}), 10 * 60 * 1000);
+}
+
+// Запам'ятовуємо, як людина входить: через Google чи паролем. Пароль не читаємо.
+function rememberLoginWay() {
+  document.querySelector('a[href*="/auth/oauth2/login.php"]')
+    ?.addEventListener('click', () => store.set({ loginVia: 'google' }));
+  document.getElementById('login')?.addEventListener('submit', () => store.set({ loginVia: 'password' }));
+  // Вийшов сам — значить, так і треба: не входимо автоматично, поки знову не увійде руками
+  document.querySelectorAll('a[href*="/login/logout.php"]')
+    .forEach(a => a.addEventListener('click', () => store.remove('loginVia')));
+}
+
+// «Входити автоматично»: тиснемо той самий спосіб, яким людина входила востаннє.
+// Форма входу є і на сторінці входу, і на гостьовій головній (там Google повертає на ту ж сторінку).
+async function autoLogin(s) {
+  if (!s.loginVia) return;   // ще жодного разу не входив при розширенні: не знаємо як
+  const form = document.getElementById('login');
+  if (!form) {   // гостьова сторінка без форми: ведемо на вхід
+    if (Date.now() - (s.lastRedirect || 0) < ONCE) return;
+    await store.set({ lastRedirect: Date.now() });
+    return location.assign(location.origin + LOGIN_PATH);
+  }
+  if (Date.now() - (s.lastAutoLogin || 0) < ONCE || document.querySelector('.loginerrors, #loginerrormessage')) return;
+  if (s.loginVia === 'google') {
+    const g = document.querySelector('a[href*="/auth/oauth2/login.php"]');
+    if (!g) return;
+    await store.set({ lastAutoLogin: Date.now() });
+    return location.assign(g.href);
+  }
+  // Пароль підставляє менеджер паролів браузера; чекаємо до 3 с. Chrome може не віддати
+  // підставлений пароль до першого кліку по сторінці — тоді нічого не робимо.
+  for (let i = 0; i < 10 && !(form.password.value && form.username.value); i++) await new Promise(r => setTimeout(r, 300));
+  if (!form.password.value) return;
+  await store.set({ lastAutoLogin: Date.now() });
+  form.requestSubmit();
+}
+
 const run = f => f().catch(e => console.warn('[pns-clean-grades]', e));
 addGradesLink();
-if (sesskey) {
+if (store) {
+  rememberLoginWay();
+  store.get(['keepAlive', 'autoLogin', 'loginVia', 'lastAutoLogin', 'lastRedirect']).then(s => {
+    if (s.keepAlive && sesskey && !guest && !onLogin) keepAlive();
+    if (s.autoLogin && (onLogin || guest)) run(() => autoLogin(s));
+  });
+}
+if (sesskey && !guest) {
   if (onGrades) run(gradesPage);
   if (location.pathname.startsWith('/my/')) { run(gradesOnCards); run(deadlinesPanel); }
 }

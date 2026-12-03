@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 0; padding: 12px 14px; width: 280px; color: #1d2125; }
+  h1 { font-size: 14px; margin: 0 0 10px; }
+  label { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; cursor: pointer; }
+  input { margin-top: 3px; }
+  small { display: block; color: #6a737b; font-size: 12px; }
+  @media (prefers-color-scheme: dark) { body { background: #2b2a33; color: #fbfbfe; } small { color: #b0b0b8; } }
+</style>
+</head>
+<body>
+<h1>ПНС: чисті оцінки</h1>
+<label><input type="checkbox" id="keepAlive">
+  <span>Не викидати з ПНС<small>Поки відкрита вкладка ПНС, сесія не закінчується.</small></span></label>
+<label><input type="checkbox" id="autoLogin">
+  <span>Входити автоматично<small>Тим способом, яким ти входив востаннє: Google або пароль, збережений браузером. Сам пароль розширення не бачить.</small></span></label>
+<script src="popup.js"></script>
+</body>
+</html>

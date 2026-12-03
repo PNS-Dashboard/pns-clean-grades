@@ -1,8 +1,10 @@
 {
   "manifest_version": 3,
   "name": "ПНС: чисті оцінки",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Бали на картках курсів і дедлайни на головній ПНС, «Оцінки» в меню, середній бал і без вилучених курсів в оцінках.",
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup.html", "default_title": "ПНС: чисті оцінки" },
   "content_scripts": [{
     "matches": ["https://pns.hneu.edu.ua/*"],
     "js": ["content.js"],

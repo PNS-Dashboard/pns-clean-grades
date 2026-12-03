@@ -11,7 +11,7 @@ rm -f dist/*.zip
 // @name         ПНС: чисті оцінки
 // @namespace    pns-clean-grades
 // @version      $VERSION
-// @description  Пункт «Оцінки» в лівому меню ПНС; в оцінках ховає курси, вилучені з перегляду в «Огляді курсу».
+// @description  Бали на картках і дедлайни на головній ПНС, «Оцінки» в меню, середній бал і без вилучених курсів в оцінках.
 // @match        https://pns.hneu.edu.ua/*
 // @grant        none
 // @run-at       document-idle
